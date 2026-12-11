@@ -1,0 +1,15 @@
+# Dependencies (rebuilt with npm install)
+node_modules/
+
+# Secrets: never save these
+.env
+.env.*
+
+# Build output
+dist/
+build/
+
+# Logs and system files
+*.log
+.DS_Store
+Thumbs.db
