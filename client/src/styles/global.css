@@ -1,0 +1,59 @@
+/* SSAS global styles: brand colors, fonts and page basics only.
+   Each component keeps its own styles in its own file. */
+
+:root {
+  /* Brand colors: change these to rebrand the whole system */
+  /* --color-primary: #0f766e;
+  --color-primary-dark: #115e59;
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-background: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-danger: #b91c1c; */
+
+    /* Brand colors: change these to rebrand the whole system */
+  --color-forest: #052e1f;
+  --color-primary: #0b5d3b;
+  --color-primary-dark: #064e2f;
+  --color-emerald: #15803d;
+  --color-mint: #d1fae5;
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-background: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-danger: #b91c1c;
+
+
+
+  /* Shape and type */
+  --radius: 8px;
+  --font-main: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-main);
+  color: var(--color-text);
+  background: var(--color-background);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 1rem;
+}

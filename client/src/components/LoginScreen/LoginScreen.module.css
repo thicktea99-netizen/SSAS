@@ -1,0 +1,124 @@
+.page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--color-forest) 0%,
+    var(--color-primary) 55%,
+    var(--color-emerald) 100%
+  );
+}
+
+/* Two soft glows behind the card for depth */
+.page::before,
+.page::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.page::before {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  left: -100px;
+  background: var(--color-mint);
+  opacity: 0.25;
+}
+
+.page::after {
+  width: 360px;
+  height: 360px;
+  right: -100px;
+  bottom: -120px;
+  background: #ffffff;
+  opacity: 0.18;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+}
+
+.logo {
+  display: block;
+  max-width: 130px;
+  max-height: 130px;
+  margin: 0 auto 1.25rem;
+  object-fit: contain;
+}
+
+.title {
+  font-size: 1.35rem;
+  color: var(--color-primary);
+}
+
+.subtitle {
+  margin-bottom: 1.75rem;
+  color: var(--color-text-muted);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.button:hover {
+  background: var(--color-mint);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(11, 93, 59, 0.2);
+}
+
+.googleIcon {
+  width: 20px;
+  height: 20px;
+}
+
+.note {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 2rem 1.25rem;
+  }
+
+  .logo {
+    max-width: 100px;
+  }
+
+  .title {
+    font-size: 1.15rem;
+  }
+}
