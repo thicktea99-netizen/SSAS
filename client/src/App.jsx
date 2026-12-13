@@ -1,80 +1,79 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './lib/supabase'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './lib/AuthContext'
 import LoginScreen from './components/LoginScreen/LoginScreen'
+
+import Layout from './components/Layout/Layout'
 import AdminHome from './components/AdminHome/AdminHome'
 import AccessDenied from './components/AccessDenied/AccessDenied'
+import AdminsPage from './components/AdminsPage/AdminsPage'
 
-const API = 'http://localhost:3001'
 
-function App() {
-  const [session, setSession] = useState(null)
-  const [sessionLoaded, setSessionLoaded] = useState(false)
-  const [status, setStatus] = useState('checking') // checking | admin | denied | error
-  const [admin, setAdmin] = useState(null)
-
-  // Keep track of whether someone is signed in with Google
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setSessionLoaded(true)
-    })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession)
-    })
-    return () => listener.subscription.unsubscribe()
-  }, [])
-
-  const token = session?.access_token
-
-  // Ask our server: is this person on the admin list?
-  useEffect(() => {
-    if (!token) return
-    setStatus('checking')
-
-    fetch(`${API}/api/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
-      .then(async (response) => {
-        if (response.ok) {
-          setAdmin(await response.json())
-          setStatus('admin')
-        } else if (response.status === 401) {
-          // Login token no longer valid: sign out cleanly
-          await supabase.auth.signOut()
-        } else if (response.status === 403) {
-          setStatus('denied')
-        } else {
-          setStatus('error')
-        }
-      })
-      .catch(() => setStatus('error'))
-  }, [token])
-
-  const signIn = () =>
-    supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    })
-
-  const signOut = async () => {
-    await supabase.auth.signOut()
-    setAdmin(null)
-  }
+// The address "/": login screen, or on to the admin area if already allowed
+function Entry() {
+  const { session, sessionLoaded, status, signIn, signOut } = useAuth()
 
   if (!sessionLoaded) return null
-
   if (!session) return <LoginScreen onSignIn={signIn} />
-
-  if (status === 'admin' && admin) return <AdminHome admin={admin} onSignOut={signOut} />
-
-  if (status === 'denied') {
-    return <AccessDenied email={session.user?.email} onSignOut={signOut} />
-  }
-
-  if (status === 'error') {
-    return <AccessDenied serverError onSignOut={signOut} />
-  }
-
-  // Still checking
+  if (status === 'admin') return <Navigate to="/admin" replace />
+  if (status === 'denied') return <AccessDenied email={session.user?.email} onSignOut={signOut} />
+  if (status === 'error') return <AccessDenied serverError onSignOut={signOut} />
   return null
+}
+
+// Wraps every admin page: only a signed-in person on the admin list gets through
+function RequireAdmin({ children }) {
+  const { session, sessionLoaded, status, signOut } = useAuth()
+
+  if (!sessionLoaded) return null
+  if (!session) return <Navigate to="/" replace />
+  if (status === 'denied') return <AccessDenied email={session.user?.email} onSignOut={signOut} />
+  if (status === 'error') return <AccessDenied serverError onSignOut={signOut} />
+  if (status !== 'admin') return null
+  return children
+}
+
+
+// Extra gate for pages only the root admin may open
+function RequireRoot({ children }) {
+  const { isRoot } = useAuth()
+  if (!isRoot) return <Navigate to="/admin" replace />
+  return children
+}
+
+
+function App() {
+  return (
+    <Routes>
+
+      <Route path="/" element={<Entry />} />
+
+        <Route
+          path="/admin"
+          element={
+            <RequireAdmin>
+              <Layout />
+            </RequireAdmin>
+          }
+        >
+          <Route 
+            index element={<AdminHome />} 
+           />
+
+          <Route
+            path="admins"
+            element={
+              <RequireRoot>
+                <AdminsPage />
+              </RequireRoot>
+            }
+          />
+
+
+        </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
 }
 
 export default App

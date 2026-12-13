@@ -1,0 +1,219 @@
+.page {
+  max-width: 760px;
+}
+
+.title {
+  color: var(--color-primary);
+}
+
+.intro {
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius);
+}
+
+.form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.addButton {
+  padding: 0.7rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.addButton:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.addButton:disabled,
+.removeButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: var(--color-danger);
+}
+
+.success {
+  margin: 0 0 1rem;
+  color: var(--color-primary);
+}
+
+.list {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem;
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto 90px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.email {
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.date {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.badge,
+.badgeRoot {
+  padding: 0.15rem 0.7rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+
+.badge {
+  color: var(--color-text-muted);
+  background: var(--color-background);
+}
+
+.badgeRoot {
+  color: var(--color-forest);
+  background: var(--color-mint);
+}
+
+.removeButton {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.9rem;
+  color: var(--color-danger);
+  background: var(--color-surface);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.removeButton:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+/* Confirmation dialog */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 400px;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.dialogTitle {
+  font-size: 1.15rem;
+}
+
+.dialogText {
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
+.dialogButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.cancelButton,
+.confirmButton {
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.cancelButton {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.confirmButton {
+  color: #ffffff;
+  background: var(--color-danger);
+  border: 1px solid var(--color-danger);
+}
+
+/* Phones: stack the form and the rows */
+@media (max-width: 600px) {
+  .form {
+    flex-direction: column;
+  }
+
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .removeButton {
+    grid-column: 1 / -1;
+  }
+}

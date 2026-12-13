@@ -1,0 +1,220 @@
+.shell {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: 100vh;
+}
+
+/* ---------- Desktop: permanent left sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    var(--color-forest) 0%,
+    var(--color-primary) 100%
+  );
+}
+
+/* These three only exist for phones */
+.topbar,
+.overlay,
+.closeButton {
+  display: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  padding: 0 0.5rem;
+}
+
+.logoBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.logo {
+  max-width: 32px;
+  max-height: 32px;
+  object-fit: contain;
+}
+
+.brandName {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.link {
+  padding: 0.7rem 1rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  border-radius: 10px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.active,
+.active:hover {
+  color: var(--color-forest);
+  font-weight: 600;
+  background: #ffffff;
+}
+
+.user {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 1rem 0.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.email {
+  font-size: 0.85rem;
+  word-break: break-all;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.role {
+  align-self: flex-start;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--color-forest);
+  background: var(--color-mint);
+  border-radius: 999px;
+}
+
+.signOut {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  color: #ffffff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.signOut:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.content {
+  min-width: 0;
+  padding: 2rem;
+}
+
+/* ---------- Phones and narrow windows: hamburger menu ---------- */
+@media (max-width: 800px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  /* Slim top bar: hamburger, logo, name */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    color: #ffffff;
+    background: linear-gradient(90deg, var(--color-forest), var(--color-primary));
+  }
+
+  .topbar .logoBadge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .topbar .logo {
+    max-width: 26px;
+    max-height: 26px;
+  }
+
+  .menuButton,
+  .closeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: #ffffff;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .menuButton:hover,
+  .closeButton:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  /* The sidebar becomes a drawer that slides in from the left */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 30;
+    width: 270px;
+    max-width: 85vw;
+    height: auto;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+  }
+
+  .closeButton {
+    align-self: flex-end;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Dimmed area behind the open drawer */
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .content {
+    padding: 1.25rem 1rem;
+  }
+}

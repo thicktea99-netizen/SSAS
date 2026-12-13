@@ -1,19 +1,19 @@
 import styles from './AdminHome.module.css'
+import { useAuth } from '../../lib/AuthContext'
 
-function AdminHome({ admin, onSignOut }) {
+function AdminHome() {
+  const { admin } = useAuth()
+
   return (
-    <main className={styles.page}>
-      <div className={styles.card}>
-        <h1 className={styles.title}>SSAS Admin</h1>
-        <p className={styles.text}>
-          Signed in as <strong>{admin.email}</strong>
-        </p>
-        <span className={styles.role}>{admin.role}</span>
-        <button type="button" className={styles.button} onClick={onSignOut}>
-          Sign out
-        </button>
-      </div>
-    </main>
+    <div className={styles.card}>
+      <h1 className={styles.title}>Welcome to SSAS</h1>
+      <p className={styles.text}>
+        You are signed in as <strong>{admin.email}</strong>.
+      </p>
+      <p className={styles.text}>
+        Batches, supervisors, students and the shuffle will appear in the menu as we build them.
+      </p>
+    </div>
   )
 }
 
