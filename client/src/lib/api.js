@@ -10,8 +10,10 @@ export async function api(path, options = {}) {
 
   const response = await fetch(`${API}${path}`, {
     ...options,
+
     headers: {
-      'Content-Type': 'application/json',
+      // Files set their own content type, so only label normal requests as JSON
+      ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },

@@ -1,5 +1,5 @@
 import styles from './LoginScreen.module.css'
-import logo from '../../assets/ssas_logo.png'
+import { useBranding } from '../../lib/BrandingContext'
 
 function GoogleIcon() {
   return (
@@ -13,11 +13,14 @@ function GoogleIcon() {
 }
 
 function LoginScreen({ onSignIn }) {
+  const { schoolName, logo } = useBranding()
+
   return (
     <main className={styles.page}>
       <div className={styles.card}>
         <img className={styles.logo} src={logo} alt="SSAS logo" />
         <h1 className={styles.title}>Student Supervisor Allocation System</h1>
+        {/* <p className={styles.school}>{schoolName}</p> */}
         <p className={styles.subtitle}>Admin sign in</p>
 
         <button type="button" className={styles.button} onClick={onSignIn}>

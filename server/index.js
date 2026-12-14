@@ -4,11 +4,13 @@ import cors from 'cors'
 import { query } from './db.js'
 import { requireAdmin, requireRoot } from './auth.js'
 import { listAdmins, addAdmin, removeAdmin } from './admins.js'
+
+import { getSettings, updateSettings, receiveLogo, uploadLogo } from './settings.js'
  
 const app = express()
 const PORT = process.env.PORT || 3001
 
-app.use(cors({ origin: 'http://localhost:5173', methods: ['GET', 'POST', 'DELETE'] }))
+app.use(cors({ origin: 'http://localhost:5173', methods: ['GET', 'POST', 'PUT', 'DELETE'] }))
 app.use(express.json())
 
 // Test 1: is the server alive?
@@ -40,6 +42,11 @@ app.get('/api/auth/me', requireAdmin, (req, res) => {
 app.get('/api/admins', requireAdmin, requireRoot, listAdmins)
 app.post('/api/admins', requireAdmin, requireRoot, addAdmin)
 app.delete('/api/admins/:id', requireAdmin, requireRoot, removeAdmin)
+
+// School settings: reading is public (the login screen needs it), changing is root only
+app.get('/api/settings', getSettings)
+app.put('/api/settings', requireAdmin, requireRoot, updateSettings)
+app.post('/api/settings/logo', requireAdmin, requireRoot, receiveLogo, uploadLogo)
 
 
 app.listen(PORT, () => {

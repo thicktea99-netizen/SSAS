@@ -1,5 +1,5 @@
 import styles from './AccessDenied.module.css'
-import logo from '../../assets/ssas_logo.png'
+import { useBranding } from '../../lib/BrandingContext'
 
 function CrossIcon() {
   return (
@@ -18,6 +18,8 @@ function WarningIcon() {
 }
 
 function AccessDenied({ email, serverError, onSignOut }) {
+  const { logo } = useBranding()
+
   return (
     <main className={styles.page}>
       <div className={styles.card}>
@@ -34,7 +36,7 @@ function AccessDenied({ email, serverError, onSignOut }) {
         <p className={styles.text}>
           {serverError
             ? 'Please check your internet connection and try again in a moment.'
-            : 'This Google account is not on the SSAS server. Ask the admin to add you, or sign in with a different account.'}
+            : 'This Google account is not on the SSAS admin list. Ask the root admin to add you, or sign in with a different account.'}
         </p>
 
         {email && !serverError && (

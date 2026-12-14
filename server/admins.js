@@ -1,19 +1,11 @@
 import { query } from './db.js'
 
+import { logAction } from './activity.js'
+
+
 const isEmail = (value) =>
   typeof value === 'string' && value.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
-// Write an entry to the activity log (never stops the main action if it fails)
-async function logAction(action, details, adminEmail) {
-  try {
-    await query(
-      'insert into activity_log (action, details, admin_email) values ($1, $2, $3)',
-      [action, details, adminEmail]
-    )
-  } catch (error) {
-    console.error('Could not write activity log:', error.message)
-  }
-}
 
 // GET /api/admins
 export async function listAdmins(req, res) {

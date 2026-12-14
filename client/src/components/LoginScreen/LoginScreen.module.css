@@ -109,6 +109,12 @@
   color: var(--color-text-muted);
 }
 
+.school {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 2rem 1.25rem;

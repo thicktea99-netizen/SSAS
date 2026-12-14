@@ -6,6 +6,7 @@ import Layout from './components/Layout/Layout'
 import AdminHome from './components/AdminHome/AdminHome'
 import AccessDenied from './components/AccessDenied/AccessDenied'
 import AdminsPage from './components/AdminsPage/AdminsPage'
+import SettingsPage from './components/SettingsPage/SettingsPage'
 
 
 // The address "/": login screen, or on to the admin area if already allowed
@@ -64,6 +65,15 @@ function App() {
             element={
               <RequireRoot>
                 <AdminsPage />
+              </RequireRoot>
+            }
+          />
+
+          <Route
+            path="settings"
+            element={
+              <RequireRoot>
+                <SettingsPage />
               </RequireRoot>
             }
           />

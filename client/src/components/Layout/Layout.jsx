@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import styles from './Layout.module.css'
-import logo from '../../assets/ssas_logo.png'
+import { useBranding } from '../../lib/BrandingContext'
 import { useAuth } from '../../lib/AuthContext'
 
 function Layout() {
   const { admin, isRoot, signOut } = useAuth()
+  const { logo } = useBranding()
   const [open, setOpen] = useState(false) // is the phone menu open?
 
   const close = () => setOpen(false)
@@ -63,8 +64,11 @@ function Layout() {
 
         <nav className={styles.nav}>
           <NavLink to="/admin" end className={linkClass} onClick={close}>Home</NavLink>
-          {isRoot && (
-            <NavLink to="/admin/admins" className={linkClass} onClick={close}>Admins</NavLink>
+            {isRoot && (
+            <>
+              <NavLink to="/admin/admins" className={linkClass} onClick={close}>Admins</NavLink>
+              <NavLink to="/admin/settings" className={linkClass} onClick={close}>Settings</NavLink>
+            </>
           )}
         </nav>
 
