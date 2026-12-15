@@ -6,6 +6,35 @@ import { requireAdmin, requireRoot } from './auth.js'
 import { listAdmins, addAdmin, removeAdmin } from './admins.js'
 
 import { getSettings, updateSettings, receiveLogo, uploadLogo } from './settings.js'
+
+// Supervisors
+import {
+  listSupervisors,
+  addSupervisor,
+  updateSupervisor,
+  archiveSupervisor,
+  restoreSupervisor,
+} from './supervisors.js'
+
+// Batches
+import {
+  listBatches,
+  createBatch,
+  renameBatch,
+  activateBatch,
+  closeBatch,
+  reopenBatch,
+  deleteBatch,
+  getActiveBatch
+} from './batches.js'
+
+import { getBatchSupervisors, setBatchSupervisor, splitEvenly } from './batchSupervisors.js'
+
+import { listStudents, addStudent, updateStudent, removeStudent } from './students.js'
+
+import { receiveImportFile, previewImport, confirmImport } from './studentImport.js'
+
+
  
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -47,6 +76,40 @@ app.delete('/api/admins/:id', requireAdmin, requireRoot, removeAdmin)
 app.get('/api/settings', getSettings)
 app.put('/api/settings', requireAdmin, requireRoot, updateSettings)
 app.post('/api/settings/logo', requireAdmin, requireRoot, receiveLogo, uploadLogo)
+
+// Supervisors: every signed-in admin can manage them
+app.get('/api/supervisors', requireAdmin, listSupervisors)
+app.post('/api/supervisors', requireAdmin, addSupervisor)
+app.put('/api/supervisors/:id', requireAdmin, updateSupervisor)
+app.post('/api/supervisors/:id/archive', requireAdmin, archiveSupervisor)
+app.post('/api/supervisors/:id/restore', requireAdmin, restoreSupervisor)
+
+// Batches: every signed-in admin can manage them (reopening is root only)
+app.get('/api/batches', requireAdmin, listBatches)
+app.get('/api/batches/active', requireAdmin, getActiveBatch)
+app.post('/api/batches', requireAdmin, createBatch)
+app.put('/api/batches/:id', requireAdmin, renameBatch)
+app.post('/api/batches/:id/activate', requireAdmin, activateBatch)
+app.post('/api/batches/:id/close', requireAdmin, closeBatch)
+app.post('/api/batches/:id/reopen', requireAdmin, requireRoot, reopenBatch)
+app.delete('/api/batches/:id', requireAdmin, deleteBatch)
+
+// Which supervisors take part in a batch, and their capacities
+app.get('/api/batches/:id/supervisors', requireAdmin, getBatchSupervisors)
+app.put('/api/batches/:id/supervisors/:supervisorId', requireAdmin, setBatchSupervisor)
+app.post('/api/batches/:id/split-evenly', requireAdmin, splitEvenly)
+
+// Students in a batch
+app.get('/api/batches/:id/students', requireAdmin, listStudents)
+app.post('/api/batches/:id/students', requireAdmin, addStudent)
+app.put('/api/students/:id', requireAdmin, updateStudent)
+app.delete('/api/students/:id', requireAdmin, removeStudent)
+
+// Importing students from a spreadsheet: preview first, then confirm
+app.post('/api/batches/:id/students/import', requireAdmin, receiveImportFile, previewImport)
+app.post('/api/batches/:id/students/import/confirm', requireAdmin, receiveImportFile, confirmImport)
+
+
 
 
 app.listen(PORT, () => {

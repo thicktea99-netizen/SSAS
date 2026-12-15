@@ -1,5 +1,11 @@
-.card {
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
   max-width: 640px;
+}
+
+.card {
   padding: 2rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -11,5 +17,82 @@
 }
 
 .text {
+  margin: 0;
   color: var(--color-text-muted);
+}
+
+.banner,
+.bannerEmpty {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+}
+
+.banner {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--color-forest), var(--color-primary));
+}
+
+.bannerEmpty {
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+}
+
+.bannerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bannerLabel {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.badgeSetup,
+.badgeShuffled {
+  padding: 0.15rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+
+.badgeSetup {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.badgeShuffled {
+  color: var(--color-forest);
+  background: var(--color-mint);
+}
+
+.bannerName {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.4rem;
+  word-break: break-word;
+}
+
+.bannerCounts {
+  margin: 0 0 1rem;
+  opacity: 0.9;
+}
+
+.bannerLink {
+  display: inline-block;
+  padding: 0.55rem 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-forest);
+  background: #ffffff;
+  border-radius: var(--radius);
+}
+
+.bannerEmpty .bannerLink {
+  color: #ffffff;
+  background: var(--color-primary);
 }

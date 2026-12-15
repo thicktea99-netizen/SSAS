@@ -7,6 +7,10 @@ import AdminHome from './components/AdminHome/AdminHome'
 import AccessDenied from './components/AccessDenied/AccessDenied'
 import AdminsPage from './components/AdminsPage/AdminsPage'
 import SettingsPage from './components/SettingsPage/SettingsPage'
+import SupervisorsPage from './components/SupervisorsPage/SupervisorsPage'
+import BatchesPage from './components/BatchesPage/BatchesPage'
+import BatchDetailPage from './components/BatchDetailPage/BatchDetailPage'
+import StudentsPage from './components/StudentsPage/StudentsPage'
 
 
 // The address "/": login screen, or on to the admin area if already allowed
@@ -59,6 +63,18 @@ function App() {
           <Route 
             index element={<AdminHome />} 
            />
+
+          <Route path="supervisors" element={<SupervisorsPage />} 
+          />
+
+          <Route path="batches" element={<BatchesPage />} 
+          />
+
+          <Route path="batches/:id" element={<BatchDetailPage />} 
+          />
+
+          <Route path="batches/:id/students" element={<StudentsPage />} 
+          />
 
           <Route
             path="admins"

@@ -18,3 +18,19 @@ export const pool = new Pool({
 
 // Simple helper: run one SQL command with safe parameters
 export const query = (text, params) => pool.query(text, params)
+
+// Run several database steps as ONE all-or-nothing transaction
+export async function inTransaction(work) {
+  const client = await pool.connect()
+  try {
+    await client.query('begin')
+    const result = await work(client)
+    await client.query('commit')
+    return result
+  } catch (error) {
+    await client.query('rollback')
+    throw error
+  } finally {
+    client.release()
+  }
+}

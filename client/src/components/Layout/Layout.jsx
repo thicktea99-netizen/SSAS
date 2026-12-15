@@ -64,6 +64,20 @@ function Layout() {
 
         <nav className={styles.nav}>
           <NavLink to="/admin" end className={linkClass} onClick={close}>Home</NavLink>
+
+          <NavLink to="/admin/supervisors" className={linkClass} onClick={close}
+          >
+            Supervisors
+          </NavLink>
+
+          <NavLink to="/admin/batches" className={linkClass} onClick={close}
+          >
+            Batches
+          </NavLink>
+
+
+
+
             {isRoot && (
             <>
               <NavLink to="/admin/admins" className={linkClass} onClick={close}>Admins</NavLink>
