@@ -144,6 +144,14 @@ function BatchesPage() {
               <Link className={styles.linkButton} to={`/admin/batches/${b.id}/students`}>
                 Students
               </Link>
+
+              <Link className={styles.linkButton} to={`/admin/batches/${b.id}/draw`}>
+                Draw
+              </Link>
+
+              
+
+
               {b.status !== 'Closed' && (
                 <button className={styles.secondaryButton} type="button" onClick={() => openDialog('rename', b)}>
                   Rename

@@ -11,6 +11,7 @@ import SupervisorsPage from './components/SupervisorsPage/SupervisorsPage'
 import BatchesPage from './components/BatchesPage/BatchesPage'
 import BatchDetailPage from './components/BatchDetailPage/BatchDetailPage'
 import StudentsPage from './components/StudentsPage/StudentsPage'
+import DrawPage from './components/DrawPage/DrawPage'
 
 
 // The address "/": login screen, or on to the admin area if already allowed
@@ -74,6 +75,9 @@ function App() {
           />
 
           <Route path="batches/:id/students" element={<StudentsPage />} 
+          />
+
+          <Route path="batches/:id/draw" element={<DrawPage />} 
           />
 
           <Route

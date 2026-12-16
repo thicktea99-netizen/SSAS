@@ -34,6 +34,10 @@ import { listStudents, addStudent, updateStudent, removeStudent } from './studen
 
 import { receiveImportFile, previewImport, confirmImport } from './studentImport.js'
 
+import { getDraw, runShuffle, resetShuffle } from './draw.js'
+
+import { getLink, enableLink, disableLink, regenerateLink } from './studentLink.js'
+
 
  
 const app = express()
@@ -108,6 +112,17 @@ app.delete('/api/students/:id', requireAdmin, removeStudent)
 // Importing students from a spreadsheet: preview first, then confirm
 app.post('/api/batches/:id/students/import', requireAdmin, receiveImportFile, previewImport)
 app.post('/api/batches/:id/students/import/confirm', requireAdmin, receiveImportFile, confirmImport)
+
+// The draw: checklist, the one-time shuffle, and reset
+app.get('/api/batches/:id/draw', requireAdmin, getDraw)
+app.post('/api/batches/:id/shuffle', requireAdmin, runShuffle)
+app.post('/api/batches/:id/reset-shuffle', requireAdmin, resetShuffle)
+
+// The secret student link for the active batch
+app.get('/api/batches/:id/link', requireAdmin, getLink)
+app.post('/api/batches/:id/link/enable', requireAdmin, enableLink)
+app.post('/api/batches/:id/link/disable', requireAdmin, disableLink)
+app.post('/api/batches/:id/link/regenerate', requireAdmin, regenerateLink)
 
 
 
