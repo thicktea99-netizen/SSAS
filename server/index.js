@@ -38,6 +38,10 @@ import { getDraw, runShuffle, resetShuffle } from './draw.js'
 
 import { getLink, enableLink, disableLink, regenerateLink } from './studentLink.js'
 
+import { checkLink, studentLogin, requireStudent, getMyView, studentLogout } from './studentAuth.js'
+
+import { pickNumber } from './studentPick.js'
+
 
  
 const app = express()
@@ -123,6 +127,12 @@ app.get('/api/batches/:id/link', requireAdmin, getLink)
 app.post('/api/batches/:id/link/enable', requireAdmin, enableLink)
 app.post('/api/batches/:id/link/disable', requireAdmin, disableLink)
 app.post('/api/batches/:id/link/regenerate', requireAdmin, regenerateLink)
+// The student side (public: protected by the secret link and the student's session)
+app.get('/api/pick/:token', checkLink)
+app.post('/api/pick/:token/login', studentLogin)
+app.get('/api/pick/:token/me', requireStudent, getMyView)
+app.post('/api/pick/:token/pick', requireStudent, pickNumber)
+app.post('/api/pick/:token/logout', studentLogout)
 
 
 

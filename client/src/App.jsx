@@ -12,6 +12,7 @@ import BatchesPage from './components/BatchesPage/BatchesPage'
 import BatchDetailPage from './components/BatchDetailPage/BatchDetailPage'
 import StudentsPage from './components/StudentsPage/StudentsPage'
 import DrawPage from './components/DrawPage/DrawPage'
+import PickPage from './components/PickPage/PickPage'
 
 
 // The address "/": login screen, or on to the admin area if already allowed
@@ -100,6 +101,9 @@ function App() {
 
 
         </Route>
+
+        <Route path="/pick/:token" element={<PickPage />} 
+        />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
