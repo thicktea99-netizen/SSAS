@@ -5,6 +5,7 @@ import { studentApi } from '../../lib/studentApi'
 import { useBranding } from '../../lib/BrandingContext'
 import StudentLogin from '../StudentLogin/StudentLogin'
 import CardGrid from '../CardGrid/CardGrid'
+import ResultCard from '../ResultCard/ResultCard'
 
 // The student's login is remembered in this browser, separately for each link
 const storageKey = (token) => `ssas_student_${token}`
@@ -40,6 +41,7 @@ function PickPage() {
   const [picking, setPicking] = useState(false)
   const [pickError, setPickError] = useState('')
   const [revealed, setRevealed] = useState(null) // the number, shown right after the pick
+  const [celebrate, setCelebrate] = useState(false) // confetti, only right after a pick
 
   // 1. Is this link valid?
   useEffect(() => {
@@ -56,6 +58,7 @@ function PickPage() {
     setSession(null)
     setView(null)
     setRevealed(null)
+    setCelebrate(false)
   }
 
   // Load the student's own view: the face-down cards, or their result once they have picked
@@ -115,6 +118,21 @@ function PickPage() {
   const choosing = view && !view.result
   const cardsLeft = choosing ? view.cards.total - view.cards.taken : 0
 
+  
+  // A student who has picked sees the result card (the reveal screen shows first, right after a pick)
+  if (linkState === 'valid' && session && view && view.result && revealed === null) {
+    return (
+      <ResultCard
+        view={view}
+        batchName={batchName}
+        schoolName={schoolName}
+        logo={logo}
+        celebrate={celebrate}
+        onSignOut={handleSignOut}
+      />
+    )
+  }
+
   return (
     <main className={styles.page}>
       <div className={choosing ? `${styles.card} ${styles.cardWide}` : styles.card}>
@@ -148,30 +166,7 @@ function PickPage() {
 
         {linkState === 'valid' && session && viewError && <p className={styles.problem}>{viewError}</p>}
 
-        {linkState === 'valid' && session && choosing && (
-          <>
-            <h1 className={styles.title}>Hello, {view.student.fullName}</h1>
-            <p className={styles.text}>
-              Choose one card. You can only pick once, so take your time.
-            </p>
-            <p className={styles.left}>{cardsLeft} card{cardsLeft === 1 ? '' : 's'} left</p>
-
-            {pickError && <p className={styles.problem}>{pickError}</p>}
-
-            <CardGrid
-              total={view.cards.total}
-              taken={view.cards.taken}
-              onChoose={() => {
-                setPickError('')
-                setConfirming(true)
-              }}
-            />
-
-            <button className={styles.signOut} type="button" onClick={handleSignOut}>
-              Sign out
-            </button>
-          </>
-        )}
+        
 
         {linkState === 'valid' && session && view && view.result && (
           <>
@@ -217,9 +212,20 @@ function PickPage() {
             </div>
           </div>
           <p className={styles.revealLabel}>Your number</p>
-          <button className={styles.revealButton} type="button" onClick={() => setRevealed(null)}>
+
+          <button
+            className={styles.revealButton}
+            type="button"
+            onClick={async () => {
+              if (!view?.result) await loadView()
+              setRevealed(null)
+              setCelebrate(true)
+            }}
+          >
             See my supervisor
           </button>
+
+          
         </div>
       )}
     </main>
