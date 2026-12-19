@@ -42,6 +42,7 @@ import { checkLink, studentLogin, requireStudent, getMyView, studentLogout } fro
 
 import { pickNumber } from './studentPick.js'
 
+import { getResults } from './results.js'
 
  
 const app = express()
@@ -121,6 +122,8 @@ app.post('/api/batches/:id/students/import/confirm', requireAdmin, receiveImport
 app.get('/api/batches/:id/draw', requireAdmin, getDraw)
 app.post('/api/batches/:id/shuffle', requireAdmin, runShuffle)
 app.post('/api/batches/:id/reset-shuffle', requireAdmin, resetShuffle)
+
+app.get('/api/batches/:id/results', requireAdmin, getResults)
 
 // The secret student link for the active batch
 app.get('/api/batches/:id/link', requireAdmin, getLink)

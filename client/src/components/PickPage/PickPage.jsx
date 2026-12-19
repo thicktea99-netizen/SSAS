@@ -115,10 +115,9 @@ function PickPage() {
     }
   }
 
-  const choosing = view && !view.result
+  const choosing = Boolean(view && !view.result && view.cards)
   const cardsLeft = choosing ? view.cards.total - view.cards.taken : 0
 
-  
   // A student who has picked sees the result card (the reveal screen shows first, right after a pick)
   if (linkState === 'valid' && session && view && view.result && revealed === null) {
     return (
@@ -166,18 +165,25 @@ function PickPage() {
 
         {linkState === 'valid' && session && viewError && <p className={styles.problem}>{viewError}</p>}
 
-        
-
-        {linkState === 'valid' && session && view && view.result && (
+        {linkState === 'valid' && session && choosing && (
           <>
-            <h1 className={styles.title}>You picked number {view.result.number}</h1>
-            <p className={styles.text}>{view.student.fullName} · {view.student.studentId}</p>
-            {view.result.supervisor ? (
-              <p className={styles.supervisor}>Your supervisor: {view.result.supervisor.name}</p>
-            ) : (
-              <p className={styles.text}>Your supervisor is being confirmed. Please check back later.</p>
-            )}
-            <p className={styles.text}>The full result card comes next.</p>
+            <h1 className={styles.title}>Hello, {view.student.fullName}</h1>
+            <p className={styles.text}>
+              Choose one card. You can only pick once, so take your time.
+            </p>
+            <p className={styles.left}>{cardsLeft} card{cardsLeft === 1 ? '' : 's'} left</p>
+
+            {pickError && <p className={styles.problem}>{pickError}</p>}
+
+            <CardGrid
+              total={view.cards.total}
+              taken={view.cards.taken}
+              onChoose={() => {
+                setPickError('')
+                setConfirming(true)
+              }}
+            />
+
             <button className={styles.signOut} type="button" onClick={handleSignOut}>
               Sign out
             </button>
@@ -212,7 +218,6 @@ function PickPage() {
             </div>
           </div>
           <p className={styles.revealLabel}>Your number</p>
-
           <button
             className={styles.revealButton}
             type="button"
@@ -224,8 +229,6 @@ function PickPage() {
           >
             See my supervisor
           </button>
-
-          
         </div>
       )}
     </main>
