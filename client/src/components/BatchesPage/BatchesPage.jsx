@@ -149,6 +149,10 @@ function BatchesPage() {
                 Draw
               </Link>
 
+              <Link className={styles.linkButton} to={`/admin/batches/${b.id}/results`}>
+                Results
+              </Link>
+
               
 
 

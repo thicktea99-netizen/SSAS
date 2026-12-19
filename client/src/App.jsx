@@ -13,6 +13,7 @@ import BatchDetailPage from './components/BatchDetailPage/BatchDetailPage'
 import StudentsPage from './components/StudentsPage/StudentsPage'
 import DrawPage from './components/DrawPage/DrawPage'
 import PickPage from './components/PickPage/PickPage'
+import ResultsPage from './components/ResultsPage/ResultsPage'
 
 
 // The address "/": login screen, or on to the admin area if already allowed
@@ -79,6 +80,9 @@ function App() {
           />
 
           <Route path="batches/:id/draw" element={<DrawPage />} 
+          />
+
+          <Route path="batches/:id/results" element={<ResultsPage />} 
           />
 
           <Route
