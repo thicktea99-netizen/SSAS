@@ -1,36 +1,76 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import styles from './ResultsPage.module.css'
-import { api } from '../../lib/api'
+import { api, downloadFile } from '../../lib/api'
 
-const FILTERS = ['All', 'Picked', 'Not picked', 'Needs reassignment']
+const FILTERS = ['All', 'Picked', 'Not picked']
+const AUTO_REFRESH_MS = 20000
+const MIN_SPIN_MS = 700
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function RefreshIcon() {
+  return (
+    <svg className={styles.refreshIcon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+      <path d="M21 4v5h-5" />
+    </svg>
+  )
+}
 
 function ResultsPage() {
   const { id } = useParams()
 
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [updatedAt, setUpdatedAt] = useState(null)
+  const [flash, setFlash] = useState(0) // changes whenever a number changes, to replay the flash
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
+  const [exporting, setExporting] = useState(false)
 
-  const load = async () => {
+  const lastPicked = useRef(null)
+
+  // Load the results. "spin" is true when the admin pressed the button.
+  const load = async (spin = false) => {
+    if (spin) setRefreshing(true)
     try {
-      setData(await api(`/api/batches/${id}/results`))
+      const [result] = await Promise.all([api(`/api/batches/${id}/results`), spin ? wait(MIN_SPIN_MS) : null])
+      if (lastPicked.current !== null && lastPicked.current !== result.counts.picked) {
+        setFlash((value) => value + 1)
+      }
+      lastPicked.current = result.counts.picked
+      setData(result)
+      setUpdatedAt(new Date())
       setError('')
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
+      setRefreshing(false)
     }
   }
 
   // Load now, then again every 20 seconds so a live draw can be watched
   useEffect(() => {
     load()
-    const timer = setInterval(load, 20000)
+    const timer = setInterval(() => load(), AUTO_REFRESH_MS)
     return () => clearInterval(timer)
   }, [id])
+
+  const handleExport = async () => {
+    setError('')
+    setExporting(true)
+    try {
+      await downloadFile(`/api/batches/${id}/export`, 'results.xlsx')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   if (loading) return <p className={styles.empty}>Loading...</p>
 
@@ -52,11 +92,14 @@ function ResultsPage() {
     return [s.fullName, s.studentId, s.supervisor].some((value) => (value ?? '').toLowerCase().includes(term))
   })
 
-  const statusClass = (status) =>
-    status === 'Picked' ? styles.statusPicked : status === 'Needs reassignment' ? styles.statusReassign : styles.statusWaiting
+  const statusClass = (status) => (status === 'Picked' ? styles.statusPicked : styles.statusWaiting)
 
   const formatTime = (value) =>
     value ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : ''
+
+  const updatedText = updatedAt
+    ? updatedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    : ''
 
   return (
     <div className={styles.page}>
@@ -67,32 +110,42 @@ function ResultsPage() {
           <h1 className={styles.title}>{batch.name}</h1>
           <p className={styles.intro}>Results</p>
         </div>
-        <button className={styles.secondaryButton} type="button" onClick={load}>
-          Refresh
-        </button>
+        <div className={styles.headerButtons}>
+          <button
+            className={refreshing ? `${styles.secondaryButton} ${styles.spinning}` : styles.secondaryButton}
+            type="button"
+            disabled={refreshing}
+            onClick={() => load(true)}
+          >
+            <RefreshIcon />
+            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
+          <button className={styles.primaryButton} type="button" disabled={exporting} onClick={handleExport}>
+            {exporting ? 'Preparing...' : 'Download Excel'}
+          </button>
+        </div>
       </div>
+
+      <p className={styles.live}>
+        <span className={styles.liveDot} aria-hidden="true" />
+        Live · updated at {updatedText}
+      </p>
 
       {error && <p className={styles.error}>{error}</p>}
 
-      <div className={styles.stats}>
-        <div className={styles.stat}>
+      <div className={styles.stats} key={flash}>
+        <div className={flash > 0 ? `${styles.stat} ${styles.statFlash}` : styles.stat}>
           <span className={styles.statNumber}>{counts.total}</span>
           <span className={styles.statLabel}>Students</span>
         </div>
-        <div className={styles.stat}>
+        <div className={flash > 0 ? `${styles.stat} ${styles.statFlash}` : styles.stat}>
           <span className={styles.statNumber}>{counts.picked}</span>
           <span className={styles.statLabel}>Picked</span>
         </div>
-        <div className={styles.stat}>
+        <div className={flash > 0 ? `${styles.stat} ${styles.statFlash}` : styles.stat}>
           <span className={styles.statNumber}>{counts.notPicked}</span>
           <span className={styles.statLabel}>Not picked yet</span>
         </div>
-        {counts.needsReassignment > 0 && (
-          <div className={styles.stat}>
-            <span className={styles.statNumberWarn}>{counts.needsReassignment}</span>
-            <span className={styles.statLabel}>Need reassignment</span>
-          </div>
-        )}
       </div>
 
       {batch.status === 'Setup' && (
@@ -110,10 +163,7 @@ function ResultsPage() {
               return (
                 <div className={styles.supervisorRow} key={`${sup.name}-${sup.department}`}>
                   <div className={styles.supervisorTop}>
-                    <span className={styles.supervisorName}>
-                      {sup.name}
-                      {sup.droppedOut && <span className={styles.dropped}>Dropped out</span>}
-                    </span>
+                    <span className={styles.supervisorName}>{sup.name}</span>
                     <span className={styles.supervisorCount}>
                       {sup.assigned} / {sup.capacity}
                     </span>

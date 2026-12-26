@@ -44,11 +44,23 @@ import { pickNumber } from './studentPick.js'
 
 import { getResults } from './results.js'
 
+import { exportResults } from './exportResults.js'
+
+import { listActivity } from './activityLog.js'
+
  
 const app = express()
 const PORT = process.env.PORT || 3001
 
-app.use(cors({ origin: 'http://localhost:5173', methods: ['GET', 'POST', 'PUT', 'DELETE'] }))
+app.use(
+  cors({
+    origin: 'http://localhost:5173',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    exposedHeaders: ['Content-Disposition'],
+  })
+)
+
+
 app.use(express.json())
 
 // Test 1: is the server alive?
@@ -124,6 +136,11 @@ app.post('/api/batches/:id/shuffle', requireAdmin, runShuffle)
 app.post('/api/batches/:id/reset-shuffle', requireAdmin, resetShuffle)
 
 app.get('/api/batches/:id/results', requireAdmin, getResults)
+
+app.get('/api/batches/:id/export', requireAdmin, exportResults)
+
+// The activity log: every signed-in admin can read it, nobody can change it
+app.get('/api/activity', requireAdmin, listActivity)
 
 // The secret student link for the active batch
 app.get('/api/batches/:id/link', requireAdmin, getLink)

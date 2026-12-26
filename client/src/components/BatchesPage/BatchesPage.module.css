@@ -103,16 +103,140 @@
   color: var(--color-text-muted);
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+/* The four main steps: one row on desktop, a 2 x 2 grid on phones */
+.mainActions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
 }
 
+.linkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+}
+
+.linkButton:hover {
+  background: var(--color-primary-dark);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.activateButton {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--color-primary);
+  background: var(--color-mint);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.activateButton:hover:not(:disabled) {
+  background: #a7f3d0;
+}
+
+.activateButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The More menu */
+.moreWrap {
+  position: relative;
+}
+
+.moreButton {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.moreButton:hover {
+  background: var(--color-background);
+}
+
+/* Invisible layer behind the open menu, so a tap anywhere else closes it */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.35rem);
+  z-index: 30;
+  min-width: 190px;
+  padding: 0.35rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.menuItem,
+.menuDanger {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menuItem {
+  color: var(--color-text);
+}
+
+.menuItem:hover:not(:disabled) {
+  background: var(--color-background);
+}
+
+.menuDanger {
+  color: var(--color-danger);
+}
+
+.menuDanger:hover {
+  background: #fef2f2;
+}
+
+.menuItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Buttons, used by the page header and the dialogs */
 .primaryButton,
 .secondaryButton,
-.dangerButton,
 .dangerSolid {
   padding: 0.55rem 1.05rem;
   font-size: 0.95rem;
@@ -143,45 +267,14 @@
   background: var(--color-background);
 }
 
-.dangerButton {
-  color: var(--color-danger);
-  background: var(--color-surface);
-  border: 1px solid var(--color-danger);
-}
-
-.dangerButton:hover:not(:disabled) {
-  background: #fef2f2;
-}
-
 .dangerSolid {
   color: #ffffff;
   background: var(--color-danger);
   border: 1px solid var(--color-danger);
 }
 
-.linkButton {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.55rem 1.05rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #ffffff;
-  text-decoration: none;
-  white-space: nowrap;
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius);
-}
-
-.linkButton:hover {
-  background: var(--color-primary-dark);
-}
-
-
-
 .primaryButton:disabled,
 .secondaryButton:disabled,
-.dangerButton:disabled,
 .dangerSolid:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -250,26 +343,14 @@
   margin-top: 1.25rem;
 }
 
-/* .linkButton {
-  padding: 0.55rem 1.05rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #ffffff;
-  text-decoration: none;
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius);
-  white-space: nowrap;
-}
-
-.linkButton:hover {
-  background: var(--color-primary-dark);
-} */
-
 @media (max-width: 600px) {
   .header,
   .top {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .mainActions {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

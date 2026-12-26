@@ -74,9 +74,7 @@
   color: var(--color-primary);
 }
 
-.statNumberWarn {
-  color: #b45309;
-}
+
 
 .statLabel {
   font-size: 0.85rem;
@@ -114,16 +112,7 @@
   font-weight: 600;
 }
 
-.dropped {
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--color-danger);
-  background: #fef2f2;
-  border-radius: 999px;
-}
+
 
 .supervisorCount {
   font-size: 0.9rem;
@@ -194,6 +183,9 @@
 }
 
 .secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.55rem 1.05rem;
   font-size: 0.95rem;
   font-weight: 600;
@@ -259,8 +251,7 @@
 }
 
 .statusPicked,
-.statusWaiting,
-.statusReassign {
+.statusWaiting {
   padding: 0.15rem 0.7rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -279,10 +270,109 @@
   background: var(--color-background);
 }
 
-.statusReassign {
-  color: #92400e;
-  background: #fef3c7;
+
+.headerButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
+
+.primaryButton {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #ffffff;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The live line under the title */
+.live {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.liveDot {
+  width: 9px;
+  height: 9px;
+  background: #22c55e;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* The refresh button while it is working */
+.refreshIcon {
+  flex-shrink: 0;
+}
+
+.spinning .refreshIcon {
+  animation: spin 0.8s linear infinite;
+}
+
+.spinning {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* The counts flash gently when a number changes */
+.statFlash {
+  animation: flash 1.2s ease;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+}
+
+@keyframes flash {
+  0% {
+    background: var(--color-mint);
+    border-color: var(--color-primary);
+  }
+  100% {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+  }
+}
+
+/* People who prefer less motion see no spinning, pulsing or flashing */
+@media (prefers-reduced-motion: reduce) {
+  .spinning .refreshIcon,
+  .liveDot,
+  .statFlash {
+    animation: none;
+  }
+}
+
+
 
 @media (max-width: 600px) {
   .header {

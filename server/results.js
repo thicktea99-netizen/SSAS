@@ -17,9 +17,9 @@ export async function getResults(req, res) {
 
     // Every student, with their pick (if they have made one)
     const studentRows = await query(
-      `select s.id, s.student_id, s.full_name, s.needs_reassignment,
+      `select s.id, s.student_id, s.full_name,
               sl.number, sl.picked_at,
-              sup.full_name as supervisor_name, bs.dropped_out
+              sup.full_name as supervisor_name
        from students s
        left join slots sl
          on sl.student_id = s.id and sl.batch_id = s.batch_id and sl.status = 'Picked'
@@ -30,44 +30,37 @@ export async function getResults(req, res) {
       [batchId]
     )
 
-    const students = studentRows.rows.map((row) => {
-      let status = 'Not picked'
-      if (row.number !== null) {
-        status = row.needs_reassignment || row.dropped_out ? 'Needs reassignment' : 'Picked'
-      }
-      return {
-        id: row.id,
-        studentId: row.student_id,
-        fullName: row.full_name,
-        number: row.number,
-        supervisor: row.supervisor_name,
-        pickedAt: row.picked_at,
-        status,
-      }
-    })
+    const students = studentRows.rows.map((row) => ({
+      id: row.id,
+      studentId: row.student_id,
+      fullName: row.full_name,
+      number: row.number,
+      supervisor: row.supervisor_name,
+      pickedAt: row.picked_at,
+      status: row.number !== null ? 'Picked' : 'Not picked',
+    }))
 
     // Per supervisor: students given against capacity
     const supervisorRows = await query(
-      `select sup.full_name, sup.department, bs.capacity, bs.dropped_out,
+      `select sup.full_name, sup.department, bs.capacity,
               count(sl.id) filter (where sl.status = 'Picked')::int as assigned
        from batch_supervisors bs
        join supervisors sup on sup.id = bs.supervisor_id
        left join slots sl on sl.batch_supervisor_id = bs.id
        where bs.batch_id = $1
-       group by bs.id, sup.full_name, sup.department, bs.capacity, bs.dropped_out
+       group by bs.id, sup.full_name, sup.department, bs.capacity
        order by lower(sup.full_name)`,
       [batchId]
     )
 
-    const count = (status) => students.filter((s) => s.status === status).length
+    const picked = students.filter((s) => s.status === 'Picked').length
 
     res.json({
       batch: { id: batch.id, name: batch.name, status: batch.status },
       counts: {
         total: students.length,
-        picked: count('Picked'),
-        notPicked: count('Not picked'),
-        needsReassignment: count('Needs reassignment'),
+        picked,
+        notPicked: students.length - picked,
       },
       students,
       supervisors: supervisorRows.rows.map((row) => ({
@@ -75,8 +68,7 @@ export async function getResults(req, res) {
         department: row.department,
         capacity: row.capacity,
         assigned: row.assigned,
-        droppedOut: row.dropped_out,
-      })), 
+      })),
     })
   } catch (error) {
     console.error('Get results failed:', error.message)

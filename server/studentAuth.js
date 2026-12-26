@@ -81,7 +81,7 @@ export async function getMyView(req, res) {
 
   try {
     const mine = await query(
-      `select sl.number, sl.picked_at, bs.dropped_out,
+      `select sl.number, sl.picked_at,
               sup.full_name, sup.department, sup.email, sup.phone
        from slots sl
        left join batch_supervisors bs on bs.id = sl.batch_supervisor_id
@@ -95,15 +95,12 @@ export async function getMyView(req, res) {
     let cards = null
 
     if (row) {
-      const pending = student.needs_reassignment || row.dropped_out
       result = {
         number: row.number,
         pickedAt: row.picked_at,
-        needsReassignment: Boolean(pending),
-        supervisor:
-          pending || !row.full_name
-            ? null
-            : { name: row.full_name, department: row.department, email: row.email, phone: row.phone },
+        supervisor: row.full_name
+          ? { name: row.full_name, department: row.department, email: row.email, phone: row.phone }
+          : null,
       }
     } else {
       const counts = await query(
@@ -127,7 +124,6 @@ export async function getMyView(req, res) {
     res.status(500).json({ message: 'Something went wrong. Please try again.' })
   }
 }
-
 
 
 // POST /api/pick/:token/login   body: { studentId }

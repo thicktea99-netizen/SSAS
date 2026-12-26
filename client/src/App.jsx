@@ -15,6 +15,8 @@ import DrawPage from './components/DrawPage/DrawPage'
 import PickPage from './components/PickPage/PickPage'
 import ResultsPage from './components/ResultsPage/ResultsPage'
 
+import ActivityPage from './components/ActivityPage/ActivityPage'
+
 
 // The address "/": login screen, or on to the admin area if already allowed
 function Entry() {
@@ -83,6 +85,9 @@ function App() {
           />
 
           <Route path="batches/:id/results" element={<ResultsPage />} 
+          />
+
+          <Route path="activity" element={<ActivityPage />} 
           />
 
           <Route

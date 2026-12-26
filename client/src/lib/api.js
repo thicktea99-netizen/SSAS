@@ -34,3 +34,39 @@ export async function api(path, options = {}) {
 
   return body
 }
+
+
+// Download a file from our server (needs the admin's login, so a plain link will not work)
+export async function downloadFile(path, fallbackName) {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+
+  const response = await fetch(`${API}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+
+  if (!response.ok) {
+    let message = 'Could not download the file.'
+    try {
+      message = (await response.json()).message || message
+    } catch {
+      // the reply had no JSON body
+    }
+    throw new Error(message)
+  }
+
+  // Use the file name the server chose, if it sent one
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const match = disposition.match(/filename="([^"]+)"/)
+  const fileName = match ? match[1] : fallbackName
+
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}

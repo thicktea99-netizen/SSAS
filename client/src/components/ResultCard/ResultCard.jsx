@@ -40,7 +40,6 @@ function initialsOf(name) {
 function ResultCard({ view, batchName, schoolName, logo, celebrate, onSignOut }) {
   const { student, result } = view
   const supervisor = result.supervisor
-  const pending = !supervisor
 
   const pickedAt = result.pickedAt
     ? new Date(result.pickedAt).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })
@@ -48,7 +47,7 @@ function ResultCard({ view, batchName, schoolName, logo, celebrate, onSignOut })
 
   return (
     <main className={styles.page}>
-      {celebrate && !pending && (
+      {celebrate && (
         <div className={`${styles.confetti} ${styles.noPrint}`} aria-hidden="true">
           {Array.from({ length: CONFETTI_PIECES }, (_, index) => (
             <span key={index} className={styles.piece} />
@@ -62,51 +61,38 @@ function ResultCard({ view, batchName, schoolName, logo, celebrate, onSignOut })
           <span className={styles.school}>{schoolName}</span>
         </div>
 
-        {pending ? (
-          <>
-            <h1 className={styles.title}>Your allocation is being updated</h1>
-            <p className={styles.subtitle}>
-              Your supervisor is being confirmed. Please check back later.
-            </p>
-            <div className={styles.numberWrap}>
-              <span className={styles.numberLabel}>Your number</span>
-              <span className={styles.number}>{result.number}</span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className={celebrate ? `${styles.badge} ${styles.bounce}` : styles.badge}>
-              <CheckIcon />
-            </div>
-            <h1 className={styles.title}>Congratulations!</h1>
-            <p className={styles.subtitle}>Your project supervisor has been allocated.</p>
+        <div className={celebrate ? `${styles.badge} ${styles.bounce}` : styles.badge}>
+          <CheckIcon />
+        </div>
+        <h1 className={styles.title}>Congratulations!</h1>
+        <p className={styles.subtitle}>Your project supervisor has been allocated.</p>
 
-            <div className={styles.numberWrap}>
-              <span className={styles.numberLabel}>Your number</span>
-              <span className={styles.number}>{result.number}</span>
-            </div>
+        <div className={styles.numberWrap}>
+          <span className={styles.numberLabel}>Your number</span>
+          <span className={styles.number}>{result.number}</span>
+        </div>
 
-            <section className={styles.supervisor}>
-              <div className={styles.avatar}>{initialsOf(supervisor.name)}</div>
-              <div className={styles.supervisorInfo}>
-                <span className={styles.supervisorLabel}>Your supervisor</span>
-                <span className={styles.supervisorName}>{supervisor.name}</span>
-                {supervisor.department && <span className={styles.department}>{supervisor.department}</span>}
-                {supervisor.email && (
-                  <a className={styles.contact} href={`mailto:${supervisor.email}`}>
-                    <MailIcon />
-                    <span>{supervisor.email}</span>
-                  </a>
-                )}
-                {supervisor.phone && (
-                  <a className={styles.contact} href={`tel:${supervisor.phone.replace(/[^\d+]/g, '')}`}>
-                    <PhoneIcon />
-                    <span>{supervisor.phone}</span>
-                  </a>
-                )}
-              </div>
-            </section>
-          </>
+        {supervisor && (
+          <section className={styles.supervisor}>
+            <div className={styles.avatar}>{initialsOf(supervisor.name)}</div>
+            <div className={styles.supervisorInfo}>
+              <span className={styles.supervisorLabel}>Your supervisor</span>
+              <span className={styles.supervisorName}>{supervisor.name}</span>
+              {supervisor.department && <span className={styles.department}>{supervisor.department}</span>}
+              {supervisor.email && (
+                <a className={styles.contact} href={`mailto:${supervisor.email}`}>
+                  <MailIcon />
+                  <span>{supervisor.email}</span>
+                </a>
+              )}
+              {supervisor.phone && (
+                <a className={styles.contact} href={`tel:${supervisor.phone.replace(/[^\d+]/g, '')}`}>
+                  <PhoneIcon />
+                  <span>{supervisor.phone}</span>
+                </a>
+              )}
+            </div>
+          </section>
         )}
 
         <dl className={styles.details}>
@@ -130,7 +116,7 @@ function ResultCard({ view, batchName, schoolName, logo, celebrate, onSignOut })
           )}
         </dl>
 
-        {!pending && <p className={styles.final}>This allocation is final and cannot be changed.</p>}
+        <p className={styles.final}>This allocation is final and cannot be changed.</p>
 
         <p className={styles.footer}>The department wishes you all the best.</p>
       </div>

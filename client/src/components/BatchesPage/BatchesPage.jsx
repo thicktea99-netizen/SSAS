@@ -12,6 +12,7 @@ function BatchesPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [busyId, setBusyId] = useState(null)
+  const [menuId, setMenuId] = useState(null) // which card's "More" menu is open
 
   // One dialog at a time: null, or { type: 'create' | 'rename' | 'close' | 'delete', batch }
   const [dialog, setDialog] = useState(null)
@@ -35,7 +36,18 @@ function BatchesPage() {
     load()
   }, [])
 
+  // Close the More menu with the Esc key
+  useEffect(() => {
+    if (menuId === null) return
+    const onKey = (event) => {
+      if (event.key === 'Escape') setMenuId(null)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [menuId])
+
   const openDialog = (type, batch = null) => {
+    setMenuId(null)
     setName(type === 'rename' ? batch.name : '')
     setConfirmName('')
     setDialogError('')
@@ -78,6 +90,7 @@ function BatchesPage() {
 
   // Quick actions that need no dialog
   const quickAction = async (batch, action, message) => {
+    setMenuId(null)
     setBusyId(batch.id)
     setError('')
     setSuccess('')
@@ -119,6 +132,8 @@ function BatchesPage() {
         <p className={styles.empty}>No batches yet. Click "New batch" to create the first one.</p>
       )}
 
+      {menuId !== null && <div className={styles.backdrop} onClick={() => setMenuId(null)} />}
+
       <div className={styles.list}>
         {batches.map((b) => (
           <div className={styles.card} key={b.id}>
@@ -135,69 +150,76 @@ function BatchesPage() {
               {b.supervisor_count === 1 ? '' : 's'}
             </p>
 
-
-            <div className={styles.actions}>
+            <div className={styles.mainActions}>
               <Link className={styles.linkButton} to={`/admin/batches/${b.id}`}>
                 Supervisors
               </Link>
-
               <Link className={styles.linkButton} to={`/admin/batches/${b.id}/students`}>
                 Students
               </Link>
-
               <Link className={styles.linkButton} to={`/admin/batches/${b.id}/draw`}>
                 Draw
               </Link>
-
               <Link className={styles.linkButton} to={`/admin/batches/${b.id}/results`}>
                 Results
               </Link>
-
-              
-
-
-              {b.status !== 'Closed' && (
-                <button className={styles.secondaryButton} type="button" onClick={() => openDialog('rename', b)}>
-                  Rename
-                </button>
-              )}
-              {!b.is_active && b.status !== 'Closed' && (
-                <button
-                  className={styles.secondaryButton}
-                  type="button"
-                  disabled={busyId === b.id}
-                  onClick={() => quickAction(b, 'activate', `${b.name} is now the active batch.`)}
-                >
-                  Make active
-                </button>
-              )}
-              {b.status !== 'Closed' && (
-                <button className={styles.secondaryButton} type="button" onClick={() => openDialog('close', b)}>
-                  Close
-                </button>
-              )}
-              {b.status === 'Closed' && isRoot && (
-                <button
-                  className={styles.secondaryButton}
-                  type="button"
-                  disabled={busyId === b.id}
-                  onClick={() => quickAction(b, 'reopen', `${b.name} was reopened.`)}
-                >
-                  Reopen
-                </button>
-              )}
-              <button className={styles.dangerButton} type="button" onClick={() => openDialog('delete', b)}>
-                Delete
-              </button>
             </div>
 
+            <div className={styles.footerActions}>
+              <div>
+                {!b.is_active && b.status !== 'Closed' && (
+                  <button
+                    className={styles.activateButton}
+                    type="button"
+                    disabled={busyId === b.id}
+                    onClick={() => quickAction(b, 'activate', `${b.name} is now the active batch.`)}
+                  >
+                    Make active
+                  </button>
+                )}
+              </div>
 
+              <div className={styles.moreWrap}>
+                <button
+                  className={styles.moreButton}
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={menuId === b.id}
+                  onClick={() => setMenuId(menuId === b.id ? null : b.id)}
+                >
+                  ⋯ More
+                </button>
 
-
-            
-
-
-
+                {menuId === b.id && (
+                  <div className={styles.menu} role="menu">
+                    {b.status !== 'Closed' && (
+                      <button className={styles.menuItem} type="button" role="menuitem" onClick={() => openDialog('rename', b)}>
+                        Rename
+                      </button>
+                    )}
+                    {b.status !== 'Closed' && (
+                      <button className={styles.menuItem} type="button" role="menuitem" onClick={() => openDialog('close', b)}>
+                        Close batch
+                      </button>
+                    )}
+                    {b.status === 'Closed' && isRoot && (
+                      <button
+                        className={styles.menuItem}
+                        type="button"
+                        role="menuitem"
+                        disabled={busyId === b.id}
+                        onClick={() => quickAction(b, 'reopen', `${b.name} was reopened.`)}
+                      >
+                        Reopen batch
+                      </button>
+                    )}
+                    <button className={styles.menuDanger} type="button" role="menuitem" onClick={() => openDialog('delete', b)}>
+                      Delete batch
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         ))}
       </div>

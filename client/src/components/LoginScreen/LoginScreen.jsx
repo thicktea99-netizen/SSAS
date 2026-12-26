@@ -1,5 +1,6 @@
 import styles from './LoginScreen.module.css'
 import { useBranding } from '../../lib/BrandingContext'
+import Footer from '../Footer/Footer'
 
 function GoogleIcon() {
   return (
@@ -20,7 +21,7 @@ function LoginScreen({ onSignIn }) {
       <div className={styles.card}>
         <img className={styles.logo} src={logo} alt="SSAS logo" />
         <h1 className={styles.title}>Student Supervisor Allocation System</h1>
-        {/* <p className={styles.school}>{schoolName}</p> */}
+        <p className={styles.school}>{schoolName}</p>
         <p className={styles.subtitle}>Admin sign in</p>
 
         <button type="button" className={styles.button} onClick={onSignIn}>
@@ -30,6 +31,8 @@ function LoginScreen({ onSignIn }) {
 
         <p className={styles.note}>Only authorised staff can sign in.</p>
       </div>
+
+      <Footer variant="dark" />
     </main>
   )
 }
